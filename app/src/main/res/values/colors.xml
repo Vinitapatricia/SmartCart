@@ -2,4 +2,10 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <color name="primary">#476645</color>
+    <color name="secondary">#556252</color>
+    <color name="salmon">#FF8F7E</color>
+    <color name="salmon_light">#FFC9C0</color>
+    <color name="dark_charcoal">#292D2A</color>
 </resources>
