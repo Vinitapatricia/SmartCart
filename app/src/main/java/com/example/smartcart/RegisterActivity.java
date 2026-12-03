@@ -189,8 +189,7 @@ public class RegisterActivity extends AppCompatActivity {
         SpannableString ss = new SpannableString(full);
 
         applyLink(ss, full, "Sign In", () -> {
-            // TODO: open Login screen
-            // startActivity(new Intent(this, LoginActivity.class));
+             startActivity(new Intent(this, LoginActivity.class));
         });
 
         tv.setText(ss);

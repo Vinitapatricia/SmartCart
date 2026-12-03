@@ -1,0 +1,133 @@
+package com.example.smartcart;
+
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.hardware.biometrics.BiometricManager;
+import android.os.Bundle;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.TextPaint;
+import android.text.method.HideReturnsTransformationMethod;
+import android.text.method.LinkMovementMethod;
+import android.text.method.PasswordTransformationMethod;
+import android.text.style.ClickableSpan;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
+import android.util.Patterns;
+import android.view.View;
+import android.widget.CheckBox;
+import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+import org.jspecify.annotations.NonNull;
+
+public class LoginActivity extends AppCompatActivity {
+
+    private EditText etEmail, etPassword;
+    private ImageView btnTogglePassword;
+    private CheckBox cbRemember;
+    private boolean passwordVisible = false;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_login);
+
+        etEmail = findViewById(R.id.etEmail);
+        etPassword = findViewById(R.id.etPassword);
+        btnTogglePassword = findViewById(R.id.btnTogglePassword);
+        cbRemember = findViewById(R.id.cbRemember);
+
+        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+        btnTogglePassword.setOnClickListener(v -> togglePassword());
+        findViewById(R.id.btnSignIn).setOnClickListener(v -> validateAndSignIn());
+
+        findViewById(R.id.tvForgot).setOnClickListener(v -> {
+            // TODO: open Forgot Password screen
+        });
+
+        setupSignUpText();
+    }
+
+    private void togglePassword() {
+        passwordVisible = !passwordVisible;
+        if (passwordVisible) {
+            etPassword.setTransformationMethod(HideReturnsTransformationMethod.getInstance());
+            btnTogglePassword.setImageResource(R.drawable.ic_visibility);
+        } else {
+            etPassword.setTransformationMethod(PasswordTransformationMethod.getInstance());
+            btnTogglePassword.setImageResource(R.drawable.ic_visibility_off);
+        }
+        etPassword.setSelection(etPassword.getText().length());
+    }
+
+    private void validateAndSignIn() {
+        String email = etEmail.getText().toString().trim();
+        String password = etPassword.getText().toString();
+
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            etEmail.setError("Enter a valid email");
+            etEmail.requestFocus();
+            return;
+        }
+        if (password.isEmpty()) {
+            etPassword.setError("Enter your password");
+            etPassword.requestFocus();
+            return;
+        }
+
+        // TODO: authenticate with your backend / Firebase, then:
+        // if (cbRemember.isChecked()) save the session
+        openNext();
+    }
+
+    private void openNext() {
+        SharedPreferences sp = getSharedPreferences(PreferencesActivity.PREFS, MODE_PRIVATE);
+        boolean setupDone = sp.getBoolean("setup_done", false);
+
+        Intent intent = new Intent(this,
+                setupDone ? MainActivity.class : PreferencesActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
+    }
+
+    private void setupSignUpText() {
+        TextView tv = findViewById(R.id.tvSignUp);
+        String full = "Don't have an account? Sign Up";
+        SpannableString ss = new SpannableString(full);
+        int start = full.indexOf("Sign Up");
+        int end = start + "Sign Up".length();
+
+        ss.setSpan(new ClickableSpan() {
+            @Override
+            public void onClick(@NonNull View widget) {
+                startActivity(new Intent(LoginActivity.this, RegisterActivity.class));
+            }
+
+            @Override
+            public void updateDrawState(@NonNull TextPaint ds) {
+                ds.setUnderlineText(false);
+            }
+        }, start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+        ss.setSpan(new ForegroundColorSpan(ContextCompat.getColor(this, R.color.primary)),
+                start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        ss.setSpan(new StyleSpan(Typeface.BOLD), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+        tv.setText(ss);
+        tv.setMovementMethod(LinkMovementMethod.getInstance());
+        tv.setHighlightColor(Color.TRANSPARENT);
+    }
+}
