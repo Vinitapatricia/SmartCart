@@ -3,9 +3,27 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
+    <color name="sc_border">#407A9B76</color>
     <color name="primary">#476645</color>
     <color name="secondary">#556252</color>
+    <color name="sc_green_light">#E3ECDF</color>
+
     <color name="salmon">#FF8F7E</color>
     <color name="salmon_light">#FFC9C0</color>
     <color name="dark_charcoal">#292D2A</color>
+    <color name="gray">#474E46</color>
+    <color name="med_gray">#C5CAC5</color>
+    <color name="light_gray">#F4F4F4</color>
+
+    <color name="sc_bar_off">#D9D9D3</color>
+    <color name="sc_hint">#8A8A85</color>
+    <color name="sc_weak">#E55B4D</color>
+    <color name="sc_medium">#F2A93B</color>
+
+    <color name="sc_red">#D64545</color>
+    <color name="sc_red_light">#FFDAD6</color>
+    <color name="sc_red_border">#F3B5B0</color>
+    <color name="sc_orange_light">#FDF1DC</color>
+
+
 </resources>

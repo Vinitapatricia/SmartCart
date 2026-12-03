@@ -1,5 +1,6 @@
 package com.example.smartcart;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.SpannableString;
 import android.text.Spanned;
@@ -75,9 +76,8 @@ public class onboardingActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.btnGetStarted).setOnClickListener(v -> {
-            // TODO: go to your Register / Main screen
-            // startActivity(new Intent(this, RegisterActivity.class));
-            // finish();
+             startActivity(new Intent(this, RegisterActivity.class));
+             finish();
         });
 
         setupLoginText();
