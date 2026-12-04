@@ -160,6 +160,11 @@ public class RegisterActivity extends AppCompatActivity {
         }
 
 
+     // Save the name so the Main screen can greet the user
+     getSharedPreferences(PreferencesActivity.PREFS, MODE_PRIVATE).edit()
+             .putString("user_name", name)
+             .apply();
+
      Intent i = new Intent(this, PreferencesActivity.class);
 //     i.putExtra("name", name);
      startActivity(i);
