@@ -70,7 +70,7 @@ public class MainActivity extends AppCompatActivity {
         setupSearchAndScan();
         setupShoppingList();
 
-        findViewById(R.id.btnProfile).setOnClickListener(v -> openPreferences());
+        findViewById(R.id.btnProfile).setOnClickListener(v -> openProfile());
         findViewById(R.id.tvEditFilters).setOnClickListener(v -> openPreferences());
     }
 
@@ -160,6 +160,10 @@ public class MainActivity extends AppCompatActivity {
 
     private void openPreferences() {
         startActivity(new Intent(this, PreferencesActivity.class));
+    }
+
+    private void openProfile() {
+        startActivity(new Intent(this, ProfileActivity.class));
     }
 
     // ---------- Shopping list ----------
