@@ -69,9 +69,7 @@ public class RegisterActivity extends AppCompatActivity {
                 findViewById(R.id.bar3), findViewById(R.id.bar4)
         };
 
-        findViewById(R.id.btnBack).setOnClickListener(v ->{
-            startActivity(new Intent(RegisterActivity.this, onboardingActivity.class));
-        });
+        findViewById(R.id.btnBack).setOnClickListener(v ->finish());
 
         btnTogglePassword.setOnClickListener(v -> togglePassword());
 

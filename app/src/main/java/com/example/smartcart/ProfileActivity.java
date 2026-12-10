@@ -2,6 +2,7 @@ package com.example.smartcart;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -33,8 +34,8 @@ public class ProfileActivity extends AppCompatActivity {
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         findViewById(R.id.rowSettings).setOnClickListener(v -> {
-            // Settings = halaman Preferences (diet, alergi, Nutri-Score guard)
-            startActivity(new Intent(this, PreferencesActivity.class));
+            Intent intent = new Intent(this, SettingsActivity.class);
+            startActivity(intent);
         });
         findViewById(R.id.btnLogout).setOnClickListener(v -> confirmLogout());
 
@@ -47,6 +48,7 @@ public class ProfileActivity extends AppCompatActivity {
         AppDatabase db = AppDatabase.get(this);
         db.scanHistoryDao().observeCount().observe(this, n -> tvScanned.setText(String.valueOf(n)));
         db.shoppingItemDao().observeCount().observe(this, n -> tvAdded.setText(String.valueOf(n)));
+
     }
 
     private void loadProfile() {
@@ -65,9 +67,6 @@ public class ProfileActivity extends AppCompatActivity {
                     if (!doc.exists()) return;
                     String name = doc.getString("name");
                     if (name != null) tvName.setText(name);
-
-                    Long scanned = doc.getLong("productsScanned");
-                    Long added = doc.getLong("itemsAdded");
                 });
     }
 

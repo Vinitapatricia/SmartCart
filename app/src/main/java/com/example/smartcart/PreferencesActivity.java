@@ -50,24 +50,24 @@ public class PreferencesActivity extends AppCompatActivity {
 
         // Go back to whichever screen opened this one (Register or the Main screen)
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
-        TextView tvSkip = findViewById(R.id.tvSkip);
+//        TextView tvSkip = findViewById(R.id.tvSkip);
         boolean setupDone = getSharedPreferences(PREFS, MODE_PRIVATE)
                 .getBoolean("setup_done", false);
 
-        if (setupDone) {
-            // Opened from the Main screen: save changes and go back
-            tvSkip.setText("Done");
-            tvSkip.setOnClickListener(v -> {
-                savePreferences();
-                finish();
-            });
-        } else {
-            // First-time setup: keep "Skip for Now"
-            tvSkip.setOnClickListener(v -> {
-                markSetupDone();
-                openMain();
-            });
-        }
+//        if (setupDone) {
+//            // Opened from the Main screen: save changes and go back
+//            tvSkip.setText("Done");
+//            tvSkip.setOnClickListener(v -> {
+//                savePreferences();
+//                finish();
+//            });
+//        } else {
+//            // First-time setup: keep "Skip for Now"
+//            tvSkip.setOnClickListener(v -> {
+//                markSetupDone();
+//                openMain();
+//            });
+//        }
         findViewById(R.id.btnComplete).setOnClickListener(v -> {
             savePreferences();
             openMain();
@@ -77,8 +77,8 @@ public class PreferencesActivity extends AppCompatActivity {
     private void setupLists() {
         // Dietary lifestyles
         List<SelectableItem> diets = new ArrayList<>();
-        diets.add(new SelectableItem("Vegetarian",  R.drawable.ic_diet_vegetarian,  true));
-        diets.add(new SelectableItem("Dairy-Free",  R.drawable.ic_diet_dairy_free,  true));
+        diets.add(new SelectableItem("Vegetarian",  R.drawable.ic_diet_vegetarian,  false));
+        diets.add(new SelectableItem("Dairy-Free",  R.drawable.ic_diet_dairy_free,  false));
         diets.add(new SelectableItem("Vegan",       R.drawable.ic_diet_vegan,       false));
         diets.add(new SelectableItem("Gluten-Free", R.drawable.ic_diet_gluten_free, false));
         diets.add(new SelectableItem("Halal",       R.drawable.ic_diet_halal,       false));
@@ -97,8 +97,8 @@ public class PreferencesActivity extends AppCompatActivity {
 
         // Critical allergens
         List<SelectableItem> allergens = new ArrayList<>();
-        allergens.add(new SelectableItem("Peanuts", true));
-        allergens.add(new SelectableItem("Tree Nuts", true));
+        allergens.add(new SelectableItem("Peanuts", false));
+        allergens.add(new SelectableItem("Tree Nuts", false));
         allergens.add(new SelectableItem("Soy", false));
         allergens.add(new SelectableItem("Milk / Lactose", false));
         allergens.add(new SelectableItem("Eggs", false));
