@@ -8,3 +8,207 @@
     tools:context=".LoginActivity">
 
 </androidx.constraintlayout.widget.ConstraintLayout>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/white"
+    android:orientation="vertical"
+    android:paddingTop="45dp"
+    android:paddingBottom="12dp"
+    android:paddingLeft="12dp"
+    android:paddingRight="12dp">
+
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_marginLeft="-5dp">
+
+        <ImageView
+            android:id="@+id/btnBack"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_gravity="start|center_vertical"
+            android:padding="10dp"
+            android:src="@drawable/ic_arrow_back" />
+
+        <!--        <LinearLayout-->
+        <!--            android:layout_width="wrap_content"-->
+        <!--            android:layout_height="36dp"-->
+        <!--            android:layout_gravity="center"-->
+        <!--            android:gravity="center_vertical"-->
+        <!--            android:orientation="horizontal"-->
+        <!--            android:paddingStart="12dp"-->
+        <!--            android:paddingEnd="14dp">-->
+
+        <!--            <ImageView-->
+        <!--                android:layout_width="18dp"-->
+        <!--                android:layout_height="18dp"-->
+        <!--                android:src="@drawable/logo2" />-->
+
+        <!--            <TextView-->
+        <!--                android:layout_width="wrap_content"-->
+        <!--                android:layout_height="wrap_content"-->
+        <!--                android:layout_marginStart="3dp"-->
+        <!--                android:text="SmartCart"-->
+        <!--                android:textColor="@color/dark_charcoal"-->
+        <!--                android:textSize="14sp"-->
+        <!--                android:textStyle="bold" />-->
+        <!--        </LinearLayout>-->
+    </FrameLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="10dp">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Welcome Back!"
+            android:textColor="@color/dark_charcoal"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Sign in to access your saved grocery lists, scanner history, and personalized nutritional insights."
+            android:textColor="@color/dark_charcoal"
+            android:textSize="14sp" />
+
+        <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:background="@drawable/bg_card"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            style="@style/RegisterLabel"
+            android:layout_marginTop="0dp"
+            android:text="Email Address" />
+
+        <LinearLayout style="@style/LoginField">
+
+            <ImageView
+                style="@style/RegisterFieldIcon"
+                android:src="@drawable/ic_mail" />
+
+            <EditText
+                android:id="@+id/etEmail"
+                style="@style/RegisterEditText"
+                android:hint="name@example.com"
+                android:inputType="textEmailAddress" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/RegisterLabel"
+            android:text="Password" />
+
+        <LinearLayout style="@style/LoginField">
+
+            <ImageView
+                style="@style/RegisterFieldIcon"
+                android:src="@drawable/ic_lock" />
+
+            <EditText
+                android:id="@+id/etPassword"
+                style="@style/RegisterEditText"
+                android:hint="Enter your password"
+                android:inputType="textPassword" />
+
+            <ImageView
+                android:id="@+id/btnTogglePassword"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="Show password"
+                android:padding="10dp"
+                android:src="@drawable/ic_visibility_off" />
+        </LinearLayout>
+
+        <!-- Remember me / Forgot -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <CheckBox
+                    android:id="@+id/cbRemember"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@null"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:padding="0dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:text="Remember me"
+                    android:textColor="@color/sc_hint"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvForgot"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:padding="4dp"
+                android:text="Forgot Password?"
+                android:textColor="@color/primary"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </RelativeLayout>
+        <Button
+            android:id="@+id/btnSignIn"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="16dp"
+            android:backgroundTint="@color/primary"
+            android:drawableTint="@color/white"
+            android:paddingStart="48dp"
+            android:paddingEnd="48dp"
+            android:text="Sign In"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+
+    <TextView
+        android:id="@+id/tvSignUp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="22dp"
+        android:textColor="@color/dark_charcoal"
+        android:textSize="13sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="14dp"
+        android:drawableStart="@drawable/ic_shield_check"
+        android:drawablePadding="6dp"
+        android:drawableTint="@color/sc_hint"
+        android:text="Protected by Open Food Facts verified privacy standards."
+        android:textColor="@color/sc_hint"
+        android:gravity="center"
+        android:textSize="10sp" />
+    </LinearLayout>
+</LinearLayout>

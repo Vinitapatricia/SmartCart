@@ -120,8 +120,8 @@ public class onboardingActivity extends AppCompatActivity {
         ss.setSpan(new ClickableSpan() {
             @Override
             public void onClick(@NonNull View widget) {
-                // TODO: open your Login screen
-                // startActivity(new Intent(OnboardingActivity.this, LoginActivity.class));
+                Intent intent = new Intent(onboardingActivity.this, LoginActivity.class);
+                 startActivity(intent);
             }
 
             @Override
