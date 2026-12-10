@@ -44,6 +44,11 @@ public class onboardingActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (SessionGuard.shouldAutoLogin(this)) {
+            startActivity(new Intent(this, MainActivity.class));
+            finish();
+            return;
+        }
         setContentView(R.layout.activity_onboarding);
 
         viewPager = findViewById(R.id.viewPager);

@@ -44,6 +44,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 
 import org.jspecify.annotations.NonNull;
 
+
 public class LoginActivity extends AppCompatActivity {
 
     private EditText etEmail, etPassword;
@@ -60,13 +61,26 @@ public class LoginActivity extends AppCompatActivity {
         etPassword = findViewById(R.id.etPassword);
         btnTogglePassword = findViewById(R.id.btnTogglePassword);
         cbRemember = findViewById(R.id.cbRemember);
+        SharedPreferences sp = getSharedPreferences(PreferencesActivity.PREFS, MODE_PRIVATE);
+        String savedEmail = SessionGuard.getRememberedEmail(this);
+        if (savedEmail != null) {
+            etEmail.setText(savedEmail);
+            cbRemember.setChecked(true);
+        }
 
-        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+        findViewById(R.id.btnBack).setOnClickListener(v -> {
+            if (isTaskRoot()) {
+                Intent intent = new Intent(this, onboardingActivity.class);
+                startActivity(intent);
+            }
+            finish();
+        });
         btnTogglePassword.setOnClickListener(v -> togglePassword());
         findViewById(R.id.btnSignIn).setOnClickListener(v -> validateAndSignIn());
 
         findViewById(R.id.tvForgot).setOnClickListener(v -> {
-            // TODO: open Forgot Password screen
+            Intent intent = new Intent(this, ForgotPasswordActivity.class);
+            startActivity(intent);
         });
 
         setupSignUpText();
@@ -104,6 +118,16 @@ public class LoginActivity extends AppCompatActivity {
         FirebaseAuth.getInstance()
                 .signInWithEmailAndPassword(email, password)
                 .addOnSuccessListener(result -> {
+                    boolean remember = cbRemember.isChecked();
+                    SharedPreferences.Editor ed = getSharedPreferences(PreferencesActivity.PREFS, MODE_PRIVATE).edit()
+                            .putBoolean(SessionGuard.KEY_REMEMBER, remember);
+                    if (remember){
+                        ed.putString(SessionGuard.KEY_EMAIL, email);
+                        ed.apply();
+                        SessionGuard.markLoggedIn();
+                    }
+//                    else ed.remove(SessionGuard.KEY_EMAIL);
+
                     FirebaseUser user = result.getUser();
                     if (user == null) {
                         btn.setEnabled(true);

@@ -201,6 +201,7 @@ public class RegisterActivity extends AppCompatActivity {
                             .document(user.getUid())
                             .set(profile)
                             .addOnSuccessListener(v -> {
+                                SessionGuard.markLoggedIn();
                                 startActivity(new Intent(this, PreferencesActivity.class));
                                 finish();
                             })

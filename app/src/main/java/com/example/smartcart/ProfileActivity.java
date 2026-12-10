@@ -13,6 +13,9 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.smartcart.db.AppDatabase;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FirebaseFirestore;
 
 public class ProfileActivity extends AppCompatActivity {
 
@@ -48,26 +51,24 @@ public class ProfileActivity extends AppCompatActivity {
 
     private void loadProfile() {
         // FIREBASE: ambil user yang sedang login
-//        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
-//        if (user == null) {
-//            goToLogin();
-//            return;
-//        }
-//
-//        tvEmail.setText(user.getEmail());
-//
-//        FirebaseFirestore.getInstance().collection("users").document(user.getUid())
-//                .get()
-//                .addOnSuccessListener(doc -> {
-//                    if (!doc.exists()) return;
-//                    String name = doc.getString("name");
-//                    if (name != null) tvName.setText(name);
-//
-//                    Long scanned = doc.getLong("productsScanned");
-//                    Long added = doc.getLong("itemsAdded");
-//                    tvScanned.setText(String.valueOf(scanned != null ? scanned : 0));
-//                    tvAdded.setText(String.valueOf(added != null ? added : 0));
-//                });
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) {
+            goToLogin();
+            return;
+        }
+
+        tvEmail.setText(user.getEmail());
+
+        FirebaseFirestore.getInstance().collection("users").document(user.getUid())
+                .get()
+                .addOnSuccessListener(doc -> {
+                    if (!doc.exists()) return;
+                    String name = doc.getString("name");
+                    if (name != null) tvName.setText(name);
+
+                    Long scanned = doc.getLong("productsScanned");
+                    Long added = doc.getLong("itemsAdded");
+                });
     }
 
     private void confirmLogout() {
@@ -75,10 +76,13 @@ public class ProfileActivity extends AppCompatActivity {
                 .setTitle("Log out")
                 .setMessage("Are you sure you want to log out?")
                 .setNegativeButton("Cancel", null)
-//                .setPositiveButton("Log out", (d, w) -> {
-//                    FirebaseAuth.getInstance().signOut(); // FIREBASE
-//                    goToLogin();
-//                })
+                .setPositiveButton("Log out", (d, w) -> {
+                    FirebaseAuth.getInstance().signOut(); // FIREBASE
+                    getSharedPreferences(PreferencesActivity.PREFS, MODE_PRIVATE).edit()
+                            .remove(SessionGuard.KEY_EMAIL).apply();
+                    goToLogin();
+                })
+
                 .show();
     }
 
