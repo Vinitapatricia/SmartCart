@@ -31,6 +31,17 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.firebase.FirebaseNetworkException;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthUserCollisionException;
+import com.google.firebase.auth.FirebaseAuthWeakPasswordException;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FieldValue;
+import com.google.firebase.firestore.FirebaseFirestore;
+
+import java.util.HashMap;
+import java.util.Map;
+
 public class RegisterActivity extends AppCompatActivity {
 
     private EditText etName, etEmail, etPassword;
@@ -159,11 +170,63 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
 
+        // Cegah tombol ditekan dua kali selama proses berjalan
+        View btn = findViewById(R.id.btnContinue);
+        btn.setEnabled(false);
 
-     Intent i = new Intent(this, PreferencesActivity.class);
-//     i.putExtra("name", name);
-     startActivity(i);
-//        Toast.makeText(this, "Account step done", Toast.LENGTH_SHORT).show();
+        FirebaseAuth auth = FirebaseAuth.getInstance();
+        auth.createUserWithEmailAndPassword(email, password)
+                .addOnSuccessListener(result -> {
+                    FirebaseUser user = result.getUser();
+                    if (user == null) {
+                        btn.setEnabled(true);
+                        return;
+                    }
+
+                    // Simpan nama untuk sapaan di Main screen (seperti sebelumnya)
+                    getSharedPreferences(PreferencesActivity.PREFS, MODE_PRIVATE).edit()
+                            .putString("user_name", name)
+                            .apply();
+
+                    // Simpan profil ke Firestore: users/{uid}
+                    Map<String, Object> profile = new HashMap<>();
+                    profile.put("name", name);
+                    profile.put("email", email);
+                    profile.put("createdAt", FieldValue.serverTimestamp());
+                    profile.put("productsScanned", 0);
+                    profile.put("itemsAdded", 0);
+
+                    FirebaseFirestore.getInstance()
+                            .collection("users")
+                            .document(user.getUid())
+                            .set(profile)
+                            .addOnSuccessListener(v -> {
+                                startActivity(new Intent(this, PreferencesActivity.class));
+                                finish();
+                            })
+                            .addOnFailureListener(e -> {
+                                btn.setEnabled(true);
+                                Toast.makeText(this,
+                                        "Account created, but profile failed to save: " + e.getMessage(),
+                                        Toast.LENGTH_LONG).show();
+                            });
+                })
+                .addOnFailureListener(e -> {
+                    btn.setEnabled(true);
+                    if (e instanceof FirebaseAuthUserCollisionException) {
+                        etEmail.setError("Email is already registered");
+                        etEmail.requestFocus();
+                    } else if (e instanceof FirebaseAuthWeakPasswordException) {
+                        etPassword.setError("Password is too weak");
+                        etPassword.requestFocus();
+                    } else if (e instanceof FirebaseNetworkException) {
+                        Toast.makeText(this, "No internet connection", Toast.LENGTH_SHORT).show();
+                    } else {
+                        Toast.makeText(this, "Registration failed: " + e.getMessage(),
+                                Toast.LENGTH_LONG).show();
+                    }
+                });
+
     }
 
     private void setupTermsText() {
