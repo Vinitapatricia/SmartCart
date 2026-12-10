@@ -6,43 +6,47 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.flexbox.FlexboxLayout;
-
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
+import com.example.smartcart.api.ApiClient;
+import com.example.smartcart.api.OpenFoodFactsApi;
+import com.example.smartcart.api.Product;
+import com.example.smartcart.api.SearchResponse;
+import com.example.smartcart.db.AppDatabase;
 
 import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
-import java.util.TreeSet;
 
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+/** Home: sapaan, search + scan, kategori, Popular Products (API), Recently Viewed (database). */
 public class MainActivity extends AppCompatActivity {
 
-    private static final String KEY_SHOPPING_LIST = "shopping_list";
+    private static final String[] CATEGORIES = {"All", "Snacks", "Drinks", "Dairy", "Fruits", "Others"};
+    /** Kata kunci pencarian Open Food Facts untuk tiap chip. */
+    private static final String[] TERMS = {"oat", "granola", "juice", "yogurt", "apple", "olive oil"};
 
-    private SharedPreferences prefs;
+    private int category = 0;
+    private Call<SearchResponse> popularCall;
 
-    private TextView tvGreeting, tvName, tvNoFilters, tvListCount, tvEmptyList;
-    private FlexboxLayout chipGroup;
-    private EditText etSearch, etNewItem;
-
-    private final List<ShoppingItem> shoppingItems = new ArrayList<>();
-    private ShoppingListAdapter shoppingAdapter;
+    private EditText etSearch;
+    private ProgressBar progressPopular;
+    private TextView tvPopularMsg, tvRecentEmpty;
+    private ProductAdapter popularAdapter;
+    private HistoryAdapter recentAdapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -50,226 +54,134 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
             return insets;
         });
 
-        prefs = getSharedPreferences(PreferencesActivity.PREFS, MODE_PRIVATE);
-
-        tvGreeting = findViewById(R.id.tvGreeting);
-        tvName = findViewById(R.id.tvName);
-        tvNoFilters = findViewById(R.id.tvNoFilters);
-        tvListCount = findViewById(R.id.tvListCount);
-        tvEmptyList = findViewById(R.id.tvEmptyList);
-        chipGroup = findViewById(R.id.chipGroup);
         etSearch = findViewById(R.id.etSearch);
-        etNewItem = findViewById(R.id.etNewItem);
+        progressPopular = findViewById(R.id.progressPopular);
+        tvPopularMsg = findViewById(R.id.tvPopularMsg);
+        tvRecentEmpty = findViewById(R.id.tvRecentEmpty);
 
         setupHeader();
         setupSearchAndScan();
-        setupShoppingList();
+        setupCategories();
+        setupPopular();
+        setupRecent();
 
-        findViewById(R.id.btnProfile).setOnClickListener(v -> openProfile());
-        findViewById(R.id.tvEditFilters).setOnClickListener(v -> openPreferences());
+        findViewById(R.id.btnProfile).setOnClickListener(v ->
+                startActivity(new Intent(this, ProfileActivity.class)));
+        BottomNav.setup(this, BottomNav.HOME);
     }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        // Reload every time we come back, e.g. after editing preferences
-        loadFilters();
-    }
-
-    // ---------- Header ----------
 
     private void setupHeader() {
-        int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
-        String greeting;
-        if (hour < 12) greeting = "Good morning";
-        else if (hour < 18) greeting = "Good afternoon";
-        else greeting = "Good evening";
-        tvGreeting.setText(greeting);
-
+        SharedPreferences prefs = getSharedPreferences(PreferencesActivity.PREFS, MODE_PRIVATE);
         String name = prefs.getString("user_name", "");
-        tvName.setText(name.isEmpty() ? "Hi there" : "Hi, " + name);
+        ((TextView) findViewById(R.id.tvHello)).setText(
+                "Hello, " + (name.isEmpty() ? "Shopper" : name.split(" ")[0]) + "!");
     }
-
-    // ---------- Search + scan ----------
 
     private void setupSearchAndScan() {
         etSearch.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 String query = etSearch.getText().toString().trim();
-                if (!query.isEmpty()) {
-                    // TODO: open a search results screen
-                    Toast.makeText(this, "Search for \"" + query + "\" is coming soon",
-                            Toast.LENGTH_SHORT).show();
-                }
+                if (!query.isEmpty()) runSearch(query);
                 return true;
             }
             return false;
         });
-
-        findViewById(R.id.cardScan).setOnClickListener(v -> {
-            // TODO: open the barcode scanner screen
-            Toast.makeText(this, "Barcode scanner is coming soon", Toast.LENGTH_SHORT).show();
-        });
+        findViewById(R.id.btnScan).setOnClickListener(v -> BarcodeScanner.start(this));
+        findViewById(R.id.tvSeeAll).setOnClickListener(v -> runSearch(TERMS[category]));
+        findViewById(R.id.tvHistoryLink).setOnClickListener(v ->
+                startActivity(new Intent(this, HistoryActivity.class)));
     }
 
-    // ---------- Filters (from the Preferences screen) ----------
-
-    private void loadFilters() {
-        chipGroup.removeAllViews();
-
-        // TreeSet keeps the chips in alphabetical order
-        Set<String> diets = new TreeSet<>(prefs.getStringSet("diets", new HashSet<>()));
-        Set<String> allergens = new TreeSet<>(prefs.getStringSet("allergens", new HashSet<>()));
-
-        for (String diet : diets) {
-            addChip(diet, false);
-        }
-        for (String allergen : allergens) {
-            addChip("No " + allergen, true);
-        }
-        if (prefs.getBoolean("nutri_guard", false)) {
-            addChip("Nutri-Score guard", false);
-        }
-        if (prefs.getBoolean("flag_upf", false)) {
-            addChip("Flag ultra-processed", false);
-        }
-
-        boolean empty = chipGroup.getChildCount() == 0;
-        tvNoFilters.setVisibility(empty ? View.VISIBLE : View.GONE);
-        chipGroup.setVisibility(empty ? View.GONE : View.VISIBLE);
-    }
-
-    private void addChip(String text, boolean isAllergen) {
-        TextView chip = new TextView(this);
-        chip.setText(text);
-        chip.setTextSize(12);
-        chip.setPadding(dp(12), dp(6), dp(12), dp(6));
-        chip.setBackgroundResource(isAllergen ? R.drawable.bg_chip_allergen : R.drawable.bg_chip);
-        chip.setTextColor(ContextCompat.getColor(this, isAllergen ? R.color.sc_red : R.color.primary));
-
-        FlexboxLayout.LayoutParams lp = new FlexboxLayout.LayoutParams(
-                FlexboxLayout.LayoutParams.WRAP_CONTENT, FlexboxLayout.LayoutParams.WRAP_CONTENT);
-        lp.setMargins(0, dp(4), dp(8), dp(4));
-        chipGroup.addView(chip, lp);
-    }
-
-    private void openPreferences() {
-        startActivity(new Intent(this, PreferencesActivity.class));
-    }
-
-    private void openProfile() {
-        startActivity(new Intent(this, ProfileActivity.class));
-    }
-
-    // ---------- Shopping list ----------
-
-    private void setupShoppingList() {
-        loadShoppingList();
-
-        shoppingAdapter = new ShoppingListAdapter(shoppingItems, this::onShoppingListChanged);
-        RecyclerView rv = findViewById(R.id.rvShopping);
-        rv.setLayoutManager(new LinearLayoutManager(this));
-        rv.setAdapter(shoppingAdapter);
-
-        findViewById(R.id.btnAddItem).setOnClickListener(v -> addItem());
-        etNewItem.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_DONE) {
-                addItem();
-                return true;
-            }
-            return false;
-        });
-
-        findViewById(R.id.tvClearDone).setOnClickListener(v -> clearDoneItems());
-
-        updateListSummary();
-    }
-
-    private void addItem() {
-        String name = etNewItem.getText().toString().trim();
-        if (name.isEmpty()) {
-            etNewItem.setError("Type an item first");
-            return;
-        }
-        shoppingItems.add(new ShoppingItem(name, false));
-        shoppingAdapter.notifyItemInserted(shoppingItems.size() - 1);
-        etNewItem.setText("");
-        onShoppingListChanged();
-    }
-
-    private void clearDoneItems() {
-        boolean removedAny = false;
-        for (int i = shoppingItems.size() - 1; i >= 0; i--) {
-            if (shoppingItems.get(i).isChecked()) {
-                shoppingItems.remove(i);
-                shoppingAdapter.notifyItemRemoved(i);
-                removedAny = true;
-            }
-        }
-        if (removedAny) {
-            onShoppingListChanged();
+    private void runSearch(String query) {
+        if (query.matches("\\d{8,14}")) {
+            // Yang diketik adalah barcode -> langsung buka detail produk
+            BarcodeScanner.openProduct(this, query, "scanned");
         } else {
-            Toast.makeText(this, "No ticked items to clear", Toast.LENGTH_SHORT).show();
+            Intent i = new Intent(this, SearchResultsActivity.class);
+            i.putExtra(SearchResultsActivity.EXTRA_QUERY, query);
+            startActivity(i);
         }
     }
 
-    private void onShoppingListChanged() {
-        saveShoppingList();
-        updateListSummary();
+    // ---------- Kategori + Popular Products ----------
+
+    private void setupCategories() {
+        LinearLayout row = findViewById(R.id.chipRow);
+        Chips.build(row, CATEGORIES, category, index -> {
+            category = index;
+            loadPopular();
+        });
     }
 
-    private void updateListSummary() {
-        int total = shoppingItems.size();
-        int done = 0;
-        for (ShoppingItem item : shoppingItems) {
-            if (item.isChecked()) done++;
-        }
-
-        String count = total + (total == 1 ? " item" : " items");
-        if (done > 0) count += " · " + done + " done";
-        tvListCount.setText(count);
-
-        tvEmptyList.setVisibility(total == 0 ? View.VISIBLE : View.GONE);
+    private void setupPopular() {
+        popularAdapter = new ProductAdapter(R.layout.item_product_card, product ->
+                BarcodeScanner.openProduct(this, product.code, "viewed"));
+        RecyclerView rv = findViewById(R.id.rvPopular);
+        rv.setLayoutManager(new GridLayoutManager(this, 2));
+        rv.setAdapter(popularAdapter);
+        loadPopular();
     }
 
-    /** Saves the list on the phone as JSON, e.g. [{"name":"Milk","checked":false}] */
-    private void saveShoppingList() {
-        JSONArray array = new JSONArray();
-        try {
-            for (ShoppingItem item : shoppingItems) {
-                JSONObject obj = new JSONObject();
-                obj.put("name", item.getName());
-                obj.put("checked", item.isChecked());
-                array.put(obj);
+    private void loadPopular() {
+        if (popularCall != null) popularCall.cancel();
+        progressPopular.setVisibility(View.VISIBLE);
+        tvPopularMsg.setVisibility(View.GONE);
+        popularAdapter.setItems(null);
+
+        popularCall = ApiClient.get().search(TERMS[category], OpenFoodFactsApi.FIELDS, 1, "process", 1, 20);
+        popularCall.enqueue(new Callback<SearchResponse>() {
+            @Override
+            public void onResponse(Call<SearchResponse> c, Response<SearchResponse> r) {
+                progressPopular.setVisibility(View.GONE);
+                List<Product> top = new ArrayList<>();
+                if (r.isSuccessful() && r.body() != null && r.body().products != null) {
+                    for (Product p : r.body().products) {
+                        boolean ok = p.code != null && p.productName != null && !p.productName.trim().isEmpty()
+                                && p.thumbnail() != null;
+                        if (ok) top.add(p);
+                        if (top.size() == 4) break;
+                    }
+                }
+                popularAdapter.setItems(top);
+                if (top.isEmpty()) showPopularMessage("No products to show right now.");
             }
-        } catch (JSONException e) {
-            return;
-        }
-        prefs.edit().putString(KEY_SHOPPING_LIST, array.toString()).apply();
-    }
 
-    private void loadShoppingList() {
-        shoppingItems.clear();
-        String json = prefs.getString(KEY_SHOPPING_LIST, "[]");
-        try {
-            JSONArray array = new JSONArray(json);
-            for (int i = 0; i < array.length(); i++) {
-                JSONObject obj = array.getJSONObject(i);
-                shoppingItems.add(new ShoppingItem(
-                        obj.getString("name"), obj.optBoolean("checked", false)));
+            @Override
+            public void onFailure(Call<SearchResponse> c, Throwable t) {
+                if (c.isCanceled()) return;
+                progressPopular.setVisibility(View.GONE);
+                showPopularMessage("Can't load products. Check your internet connection.");
             }
-        } catch (JSONException e) {
-            // Saved data was broken; start with an empty list
-            shoppingItems.clear();
-        }
+        });
     }
 
-    private int dp(int value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
+    private void showPopularMessage(String msg) {
+        tvPopularMsg.setText(msg);
+        tvPopularMsg.setVisibility(View.VISIBLE);
+    }
+
+    // ---------- Recently Viewed (dari tabel scan_history) ----------
+
+    private void setupRecent() {
+        recentAdapter = new HistoryAdapter(p -> BarcodeScanner.openProduct(this, p.barcode, "viewed"));
+        RecyclerView rv = findViewById(R.id.rvRecent);
+        rv.setLayoutManager(new LinearLayoutManager(this));
+        rv.setAdapter(recentAdapter);
+
+        AppDatabase.get(this).scanHistoryDao().observeRecent(2).observe(this, list -> {
+            recentAdapter.setItems(list);
+            tvRecentEmpty.setVisibility(list == null || list.isEmpty() ? View.VISIBLE : View.GONE);
+        });
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (popularCall != null) popularCall.cancel();
     }
 }

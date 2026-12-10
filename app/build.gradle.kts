@@ -42,4 +42,20 @@ dependencies {
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
     implementation("com.google.android.flexbox:flexbox:3.0.0")
+
+
+    // Database lokal (SQLite lewat Room)
+    implementation("androidx.room:room-runtime:2.7.2")
+    annotationProcessor("androidx.room:room-compiler:2.7.2")
+    implementation("androidx.lifecycle:lifecycle-livedata:2.9.2")
+
+    // API Open Food Facts (HTTP + JSON)
+    implementation("com.squareup.retrofit2:retrofit:2.11.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.11.0")
+
+    // Menampilkan gambar produk dari URL
+    implementation("com.github.bumptech.glide:glide:4.16.0")
+
+    // Scan barcode (Google code scanner, tidak butuh izin kamera)
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
 }

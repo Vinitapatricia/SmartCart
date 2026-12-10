@@ -1,274 +1,252 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/white"
-    android:clipToPadding="false"
-    android:fillViewport="true"
+    android:background="@color/sc_surface"
+    android:orientation="vertical"
     tools:context=".MainActivity">
 
-    <LinearLayout
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingStart="22dp"
-        android:paddingTop="16dp"
-        android:paddingEnd="22dp"
-        android:paddingBottom="24dp">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false">
 
-        <!-- Header: greeting + profile button -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="24dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="16dp">
 
+            <!-- Header -->
             <LinearLayout
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/tvGreeting"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="Good morning"
-                    android:textColor="@color/gray"
-                    android:textSize="13sp" />
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-                <TextView
-                    android:id="@+id/tvName"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Hi there"
-                    android:textColor="@color/dark_charcoal"
-                    android:textSize="22sp"
-                    android:textStyle="bold" />
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:src="@drawable/ic_leaf" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="4dp"
+                            android:text="SmartCart"
+                            android:textColor="@color/primary"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvHello"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Hello, Shopper!"
+                        android:textColor="@color/dark_charcoal"
+                        android:textSize="28sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <ImageView
+                    android:id="@+id/btnProfile"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="@drawable/bg_circle_outline"
+                    android:contentDescription="Open profile"
+                    android:padding="11dp"
+                    android:src="@drawable/ic_person"
+                    app:tint="@color/primary" />
             </LinearLayout>
 
-            <ImageView
-                android:id="@+id/btnProfile"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:background="@drawable/bg_circle_light"
-                android:contentDescription="Profile and preferences"
-                android:padding="10dp"
-                android:src="@drawable/ic_person"
-                app:tint="@color/primary" />
-        </LinearLayout>
-
-        <!-- Search bar -->
-        <LinearLayout
-            style="@style/LoginField"
-            android:layout_marginTop="20dp">
-
-            <ImageView
-                style="@style/RegisterFieldIcon"
-                android:src="@drawable/ic_search" />
-
-            <EditText
-                android:id="@+id/etSearch"
-                style="@style/RegisterEditText"
-                android:hint="Search products by name"
-                android:imeOptions="actionSearch"
-                android:inputType="text"
-                android:textColorHint="@color/sc_hint" />
-        </LinearLayout>
-
-        <!-- Scan card -->
-        <LinearLayout
-            android:id="@+id/cardScan"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/bg_button"
-            android:clickable="true"
-            android:focusable="true"
-            android:foreground="?attr/selectableItemBackground"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="20dp">
-
+            <!-- Search + scan -->
             <LinearLayout
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:layout_marginTop="24dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-                <TextView
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_search_pill"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@drawable/ic_search" />
+
+                    <EditText
+                        android:id="@+id/etSearch"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:hint="Search food or beverage products..."
+                        android:imeOptions="actionSearch"
+                        android:inputType="text"
+                        android:maxLines="1"
+                        android:textColor="@color/dark_charcoal"
+                        android:textColorHint="@color/sc_outline"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:id="@+id/btnScan"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_circle_primary"
+                    android:contentDescription="Scan barcode"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_scan" />
+            </LinearLayout>
+
+            <!-- Category chips (diisi lewat kode) -->
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/chipRow"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Scan a Barcode"
-                    android:textColor="@color/white"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
+            <!-- Popular products -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Popular Products"
+                    android:textColor="@color/dark_charcoal"
                     android:textSize="18sp"
                     android:textStyle="bold" />
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:alpha="0.85"
-                    android:text="Point your camera at any product to check it against your filters."
-                    android:textColor="@color/white"
-                    android:textSize="13sp" />
-            </LinearLayout>
-
-            <ImageView
-                android:layout_width="56dp"
-                android:layout_height="56dp"
-                android:layout_marginStart="12dp"
-                android:background="@drawable/bg_scan_icon"
-                android:contentDescription="Scan"
-                android:padding="14dp"
-                android:src="@drawable/ic_scan" />
-        </LinearLayout>
-
-        <!-- Filters card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/bg_card"
-            android:orientation="vertical"
-            android:padding="18dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:src="@drawable/ic_shield_check" />
-
-                <TextView
-                    style="@style/SectionTitle"
-                    android:layout_width="0dp"
-                    android:layout_weight="1"
-                    android:text="Your Filters" />
-
-                <TextView
-                    android:id="@+id/tvEditFilters"
+                    android:id="@+id/tvSeeAll"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:padding="4dp"
-                    android:text="Edit"
+                    android:text="See all"
                     android:textColor="@color/primary"
-                    android:textSize="13sp"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <TextView
-                style="@style/SectionHint"
-                android:layout_marginTop="4dp"
-                android:text="SmartCart will warn you about products that conflict with these." />
-
-            <com.google.android.flexbox.FlexboxLayout
-                android:id="@+id/chipGroup"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                app:flexWrap="wrap" />
-
-            <TextView
-                android:id="@+id/tvNoFilters"
+            <ProgressBar
+                android:id="@+id/progressPopular"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="No filters set yet. Tap Edit to add your diet and allergies."
-                android:textColor="@color/sc_hint"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="24dp"
+                android:indeterminateTint="@color/primary" />
+
+            <TextView
+                android:id="@+id/tvPopularMsg"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:textColor="@color/sc_on_variant"
                 android:textSize="13sp"
                 android:visibility="gone" />
-        </LinearLayout>
 
-        <!-- Shopping list card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/bg_card"
-            android:orientation="vertical"
-            android:padding="18dp">
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvPopular"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:nestedScrollingEnabled="false" />
 
+            <!-- Recently viewed -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:src="@drawable/ic_cart" />
-
                 <TextView
-                    style="@style/SectionTitle"
                     android:layout_width="0dp"
+                    android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Shopping List" />
+                    android:text="Recently Viewed"
+                    android:textColor="@color/dark_charcoal"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/tvClearDone"
+                    android:id="@+id/tvHistoryLink"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:padding="4dp"
-                    android:text="Clear done"
+                    android:text="History"
                     android:textColor="@color/primary"
-                    android:textSize="13sp"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
             <TextView
-                android:id="@+id/tvListCount"
-                style="@style/SectionHint"
-                android:layout_marginTop="4dp"
-                android:text="0 items" />
-
-            <LinearLayout
-                style="@style/LoginField"
-                android:layout_marginTop="12dp">
-
-                <EditText
-                    android:id="@+id/etNewItem"
-                    style="@style/RegisterEditText"
-                    android:layout_marginStart="0dp"
-                    android:hint="Add an item, e.g. Oat milk"
-                    android:imeOptions="actionDone"
-                    android:inputType="textCapSentences"
-                    android:textColorHint="@color/sc_hint" />
-
-                <ImageView
-                    android:id="@+id/btnAddItem"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:background="@drawable/bg_circle_primary"
-                    android:contentDescription="Add item"
-                    android:padding="7dp"
-                    android:src="@drawable/ic_add" />
-            </LinearLayout>
+                android:id="@+id/tvRecentEmpty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Products you scan or view will show up here."
+                android:textColor="@color/sc_on_variant"
+                android:textSize="13sp" />
 
             <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvShopping"
+                android:id="@+id/rvRecent"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="12dp"
                 android:nestedScrollingEnabled="false" />
-
-            <TextView
-                android:id="@+id/tvEmptyList"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:padding="16dp"
-                android:text="Your list is empty. Add your first item above."
-                android:textColor="@color/sc_hint"
-                android:textSize="13sp" />
         </LinearLayout>
-    </LinearLayout>
-</androidx.core.widget.NestedScrollView>
+    </androidx.core.widget.NestedScrollView>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/sc_outline_variant_40" />
+
+    <include layout="@layout/view_bottom_nav" />
+</LinearLayout>
