@@ -31,6 +31,7 @@ public final class ApiClient {
                     .build()
                     .create(OpenFoodFactsApi.class);
         }
+
         return api;
     }
 }

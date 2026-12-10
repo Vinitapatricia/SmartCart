@@ -77,8 +77,11 @@ public class ProfileActivity extends AppCompatActivity {
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Log out", (d, w) -> {
                     FirebaseAuth.getInstance().signOut(); // FIREBASE
+                    getSharedPreferences(PreferencesActivity.PREFS, MODE_PRIVATE).edit()
+                            .remove(SessionGuard.KEY_EMAIL).apply();
                     goToLogin();
                 })
+
                 .show();
     }
 
