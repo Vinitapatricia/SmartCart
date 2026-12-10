@@ -12,6 +12,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.smartcart.db.AppDatabase;
+
 public class ProfileActivity extends AppCompatActivity {
 
     private TextView tvName, tvEmail, tvScanned, tvAdded;
@@ -28,12 +30,20 @@ public class ProfileActivity extends AppCompatActivity {
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         findViewById(R.id.rowSettings).setOnClickListener(v -> {
-            // TODO: startActivity(new Intent(this, SettingsActivity.class));
-            Toast.makeText(this, "Settings", Toast.LENGTH_SHORT).show();
+            // Settings = halaman Preferences (diet, alergi, Nutri-Score guard)
+            startActivity(new Intent(this, PreferencesActivity.class));
         });
         findViewById(R.id.btnLogout).setOnClickListener(v -> confirmLogout());
 
         loadProfile();
+        loadStats();
+    }
+
+    /** Statistik dibaca dari database Room (LiveData, otomatis update). */
+    private void loadStats() {
+        AppDatabase db = AppDatabase.get(this);
+        db.scanHistoryDao().observeCount().observe(this, n -> tvScanned.setText(String.valueOf(n)));
+        db.shoppingItemDao().observeCount().observe(this, n -> tvAdded.setText(String.valueOf(n)));
     }
 
     private void loadProfile() {
