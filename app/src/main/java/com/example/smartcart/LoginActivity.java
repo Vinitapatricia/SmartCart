@@ -34,6 +34,14 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.firebase.FirebaseNetworkException;
+import com.google.firebase.FirebaseTooManyRequestsException;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
+import com.google.firebase.auth.FirebaseAuthInvalidUserException;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.FirebaseFirestore;
+
 import org.jspecify.annotations.NonNull;
 
 public class LoginActivity extends AppCompatActivity {
@@ -91,9 +99,49 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        // TODO: authenticate with your backend / Firebase, then:
-        // if (cbRemember.isChecked()) save the session
-        openNext();
+        View btn = findViewById(R.id.btnSignIn);
+        btn.setEnabled(false);
+        FirebaseAuth.getInstance()
+                .signInWithEmailAndPassword(email, password)
+                .addOnSuccessListener(result -> {
+                    FirebaseUser user = result.getUser();
+                    if (user == null) {
+                        btn.setEnabled(true);
+                        return;
+                    }
+
+                    // Ambil nama dari Firestore agar Main screen bisa menyapa user
+                    FirebaseFirestore.getInstance()
+                            .collection("users")
+                            .document(user.getUid())
+                            .get()
+                            .addOnSuccessListener(doc -> {
+                                String name = doc.getString("name");
+                                if (name != null) {
+                                    getSharedPreferences(PreferencesActivity.PREFS, MODE_PRIVATE)
+                                            .edit().putString("user_name", name).apply();
+                                }
+                                openNext();
+                            })
+                            .addOnFailureListener(e -> openNext()); // tetap lanjut walau nama gagal dimuat
+                })
+                .addOnFailureListener(e -> {
+                    btn.setEnabled(true);
+                    if (e instanceof FirebaseAuthInvalidUserException
+                            || e instanceof FirebaseAuthInvalidCredentialsException) {
+                        Toast.makeText(this, "Email or password is wrong",
+                                Toast.LENGTH_SHORT).show();
+                    } else if (e instanceof FirebaseNetworkException) {
+                        Toast.makeText(this, "No internet connection",
+                                Toast.LENGTH_SHORT).show();
+                    } else if (e instanceof FirebaseTooManyRequestsException) {
+                        Toast.makeText(this, "Too many attempts. Try again later.",
+                                Toast.LENGTH_LONG).show();
+                    } else {
+                        Toast.makeText(this, "Sign in failed: " + e.getMessage(),
+                                Toast.LENGTH_LONG).show();
+                    }
+                });
     }
 
     private void openNext() {
