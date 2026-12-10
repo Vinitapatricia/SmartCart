@@ -77,7 +77,7 @@ public class onboardingActivity extends AppCompatActivity {
 
         findViewById(R.id.btnGetStarted).setOnClickListener(v -> {
              startActivity(new Intent(this, RegisterActivity.class));
-             finish();
+//             finish();
         });
 
         setupLoginText();
