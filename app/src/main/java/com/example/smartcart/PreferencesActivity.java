@@ -50,24 +50,24 @@ public class PreferencesActivity extends AppCompatActivity {
 
         // Go back to whichever screen opened this one (Register or the Main screen)
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
-        TextView tvSkip = findViewById(R.id.tvSkip);
+//        TextView tvSkip = findViewById(R.id.tvSkip);
         boolean setupDone = getSharedPreferences(PREFS, MODE_PRIVATE)
                 .getBoolean("setup_done", false);
 
-        if (setupDone) {
-            // Opened from the Main screen: save changes and go back
-            tvSkip.setText("Done");
-            tvSkip.setOnClickListener(v -> {
-                savePreferences();
-                finish();
-            });
-        } else {
-            // First-time setup: keep "Skip for Now"
-            tvSkip.setOnClickListener(v -> {
-                markSetupDone();
-                openMain();
-            });
-        }
+//        if (setupDone) {
+//            // Opened from the Main screen: save changes and go back
+//            tvSkip.setText("Done");
+//            tvSkip.setOnClickListener(v -> {
+//                savePreferences();
+//                finish();
+//            });
+//        } else {
+//            // First-time setup: keep "Skip for Now"
+//            tvSkip.setOnClickListener(v -> {
+//                markSetupDone();
+//                openMain();
+//            });
+//        }
         findViewById(R.id.btnComplete).setOnClickListener(v -> {
             savePreferences();
             openMain();
