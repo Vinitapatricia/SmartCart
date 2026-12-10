@@ -34,7 +34,8 @@ public class ProfileActivity extends AppCompatActivity {
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         findViewById(R.id.rowSettings).setOnClickListener(v -> {
-            // Settings = halaman Preferences (diet, alergi, Nutri-Score guard)
+            Intent intent = new Intent(this, SettingsActivity.class);
+            startActivity(intent);
         });
         findViewById(R.id.btnLogout).setOnClickListener(v -> confirmLogout());
 
