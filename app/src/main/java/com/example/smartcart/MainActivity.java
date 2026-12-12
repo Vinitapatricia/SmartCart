@@ -37,10 +37,12 @@ public class MainActivity extends AppCompatActivity {
 
     private static final String[] CATEGORIES = {"All", "Snacks", "Drinks", "Dairy", "Fruits", "Others"};
     /** Kata kunci pencarian Open Food Facts untuk tiap chip. */
-    private static final String[] TERMS = {"oat", "granola", "juice", "yogurt", "apple", "olive oil"};
-
+    public static final String[] TERMS = {"oat", "granola", "juice", "milk", "apple", "olive oil"};
     private int category = 0;
     private Call<SearchResponse> popularCall;
+
+    private int loadToken = 0;               // untuk mengabaikan hasil request yang sudah usang
+    private List<Product> mixCache;          // hasil campuran All, supaya tidak memanggil server lagi
 
     private EditText etSearch;
     private ProgressBar progressPopular;
@@ -103,7 +105,7 @@ public class MainActivity extends AppCompatActivity {
             BarcodeScanner.openProduct(this, query, "scanned");
         } else {
             Intent i = new Intent(this, SearchResultsActivity.class);
-            i.putExtra(SearchResultsActivity.EXTRA_QUERY, query);
+            i.putExtra(SearchResultsActivity.EXTRA_CATEGORY, CATEGORIES[category]);
             startActivity(i);
         }
     }
@@ -129,9 +131,20 @@ public class MainActivity extends AppCompatActivity {
 
     private void loadPopular() {
         if (popularCall != null) popularCall.cancel();
+        int token = ++loadToken;
         progressPopular.setVisibility(View.VISIBLE);
         tvPopularMsg.setVisibility(View.GONE);
         popularAdapter.setItems(null);
+
+        if (category == 0) {
+            if (mixCache != null) {
+                progressPopular.setVisibility(View.GONE);
+                popularAdapter.setItems(mixCache);
+                return;
+            }
+            loadMix(0, new ArrayList<>(), token);
+            return;
+        }
 
         popularCall = ApiClient.get().search(TERMS[category], OpenFoodFactsApi.FIELDS, 1, "process", 1, 20);
         popularCall.enqueue(new Callback<SearchResponse>() {
@@ -158,6 +171,51 @@ public class MainActivity extends AppCompatActivity {
                 showPopularMessage("Can't load products. Check your internet connection.");
             }
         });
+    }
+
+    /** Mengambil 1 produk teratas dari TERMS[1..4] satu per satu (tidak serentak, supaya server tidak kewalahan). */
+    private void loadMix(int idx, List<Product> picks, int token) {
+        if (token != loadToken) return;               // user sudah pindah chip
+        if (idx >= 4) {
+            finishMix(picks);
+            return;
+        }
+
+        popularCall = ApiClient.get().search(TERMS[idx + 1], OpenFoodFactsApi.FIELDS, 1, "process", 1, 10);
+        popularCall.enqueue(new Callback<SearchResponse>() {
+            @Override
+            public void onResponse(Call<SearchResponse> c, Response<SearchResponse> r) {
+                if (token != loadToken) return;
+                if (r.isSuccessful() && r.body() != null && r.body().products != null) {
+                    for (Product p : r.body().products) {
+                        boolean ok = p.code != null && p.productName != null
+                                && !p.productName.trim().isEmpty() && p.thumbnail() != null;
+                        if (ok) {
+                            picks.add(p);
+                            popularAdapter.setItems(new ArrayList<>(picks)); // tampil bertahap
+                            break;
+                        }
+                    }
+                }
+                loadMix(idx + 1, picks, token);
+            }
+
+            @Override
+            public void onFailure(Call<SearchResponse> c, Throwable t) {
+                if (c.isCanceled() || token != loadToken) return;
+                loadMix(idx + 1, picks, token);        // lewati kategori yang gagal
+            }
+        });
+    }
+
+    private void finishMix(List<Product> picks) {
+        progressPopular.setVisibility(View.GONE);
+        popularAdapter.setItems(picks);
+        if (picks.isEmpty()) {
+            showPopularMessage("No products to show right now.");
+        } else {
+            mixCache = picks;
+        }
     }
 
     private void showPopularMessage(String msg) {

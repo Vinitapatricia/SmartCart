@@ -16,7 +16,7 @@ public final class ApiClient {
     public static synchronized OpenFoodFactsApi get() {
         if (api == null) {
             OkHttpClient client = new OkHttpClient.Builder()
-                    .connectTimeout(20, TimeUnit.SECONDS)
+                    .connectTimeout(30, TimeUnit.SECONDS)
                     .readTimeout(30, TimeUnit.SECONDS)
                     // Open Food Facts meminta aplikasi memakai User-Agent sendiri
                     .addInterceptor(chain -> chain.proceed(chain.request().newBuilder()

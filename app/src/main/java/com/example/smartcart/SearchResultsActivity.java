@@ -22,7 +22,9 @@ import com.example.smartcart.api.Product;
 import com.example.smartcart.api.SearchResponse;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -32,10 +34,14 @@ import retrofit2.Response;
 public class SearchResultsActivity extends AppCompatActivity {
 
     public static final String EXTRA_QUERY = "query";
+    public static final String EXTRA_CATEGORY = "category";
 
-    private static final String[] CATEGORIES = {"All", "Drinks", "Snacks", "Dairy", "Fruits"};
+    private static final String[] CATEGORIES = {"All", "Snacks", "Drinks", "Dairy", "Fruits", "Others"};
     /** Kata yang dicari di categories_tags produk; null = semua. */
     private static final String[] CATEGORY_KEYS = {null, "beverages", "snacks", "dairies", "fruits"};
+
+    private static final String[] BROWSE_TERMS = {"organic", "juice", "granola", "milk", "apple"};
+    private final Map<Integer, List<Product>> browseCache = new HashMap<>();
 
     private EditText etSearch;
     private ProgressBar progress;
@@ -69,6 +75,12 @@ public class SearchResultsActivity extends AppCompatActivity {
         btnReset = findViewById(R.id.btnReset);
         chipRow = findViewById(R.id.chipRow);
 
+        findViewById(R.id.btnClear).setOnClickListener(v -> {
+            etSearch.setText("");
+            etSearch.requestFocus();
+            loadBrowse();
+        });
+
         String query = getIntent().getStringExtra(EXTRA_QUERY);
         etSearch.setText(query == null ? "" : query);
 
@@ -80,11 +92,11 @@ public class SearchResultsActivity extends AppCompatActivity {
         findViewById(R.id.btnScanEmpty).setOnClickListener(v -> BarcodeScanner.start(this));
         btnReset.setOnClickListener(v -> {
             if (errorMode) {
-                search();
+                if (isBrowseMode()) loadBrowse(); else search();
             } else {
                 category = 0;
                 buildChips();
-                applyFilter();
+                if (isBrowseMode()) loadBrowse(); else applyFilter();
             }
         });
         etSearch.setOnEditorActionListener((v, actionId, event) -> {
@@ -94,6 +106,8 @@ public class SearchResultsActivity extends AppCompatActivity {
                     BarcodeScanner.openProduct(this, q, "scanned");
                 } else if (!q.isEmpty()) {
                     search();
+                } else {
+                    loadBrowse();
                 }
                 return true;
             }
@@ -106,14 +120,25 @@ public class SearchResultsActivity extends AppCompatActivity {
         rv.setLayoutManager(new LinearLayoutManager(this));
         rv.setAdapter(adapter);
 
+        String wanted = getIntent().getStringExtra(EXTRA_CATEGORY);
+        if (wanted != null) {
+            for (int i = 0; i < CATEGORIES.length; i++) {
+                if (CATEGORIES[i].equalsIgnoreCase(wanted)) {
+                    category = i;
+                    break;
+                }
+            }
+        }
+
         buildChips();
-        search();
+        if (isBrowseMode()) loadBrowse(); else search();
     }
 
     private void buildChips() {
         Chips.build(chipRow, CATEGORIES, category, index -> {
             category = index;
-            applyFilter();
+            if (isBrowseMode()) loadBrowse();   // mode jelajah: muat dari API per kategori
+            else applyFilter();                 // mode pencarian: saring hasil yang ada
         });
     }
 
@@ -160,7 +185,7 @@ public class SearchResultsActivity extends AppCompatActivity {
 
     /** Menyaring hasil API berdasarkan chip kategori. */
     private void applyFilter() {
-        String key = CATEGORY_KEYS[category];
+        String key = isBrowseMode() ? null : CATEGORY_KEYS[category];
         List<Product> shown = new ArrayList<>();
         for (Product p : allProducts) {
             if (key == null || hasCategory(p, key)) shown.add(p);
@@ -202,5 +227,65 @@ public class SearchResultsActivity extends AppCompatActivity {
     protected void onDestroy() {
         super.onDestroy();
         if (call != null) call.cancel();
+    }
+
+    /** Search bar kosong = mode jelajah semua kategori. */
+    private boolean isBrowseMode() {
+        return etSearch.getText().toString().trim().isEmpty();
+    }
+
+    private void loadBrowse() {
+        if (call != null) call.cancel();
+        errorMode = false;
+        emptyState.setVisibility(View.GONE);
+
+        // Pakai hasil yang sudah pernah dimuat untuk kategori ini
+        List<Product> cached = browseCache.get(category);
+        if (cached != null) {
+            allProducts.clear();
+            allProducts.addAll(cached);
+            applyFilter();
+            return;
+        }
+
+        progress.setVisibility(View.VISIBLE);
+        tvCount.setText("");
+        adapter.setItems(null);
+        allProducts.clear();
+
+        final int requested = category;
+        call = ApiClient.get().search(BROWSE_TERMS[category], OpenFoodFactsApi.FIELDS, 1, "process", 1, 30);
+        call.enqueue(new Callback<SearchResponse>() {
+            @Override
+            public void onResponse(Call<SearchResponse> c, Response<SearchResponse> r) {
+                progress.setVisibility(View.GONE);
+                if (!r.isSuccessful() || r.body() == null) {
+                    showError("Server error (" + r.code() + "). Please try again.");
+                    return;
+                }
+                List<Product> list = new ArrayList<>();
+                if (r.body().products != null) {
+                    for (Product p : r.body().products) {
+                        if (p.code != null && p.productName != null && !p.productName.trim().isEmpty()) {
+                            list.add(p);
+                        }
+                    }
+                }
+                if (!list.isEmpty()) browseCache.put(requested, list);
+
+                // Abaikan kalau user sudah pindah kategori atau mulai mengetik
+                if (requested != category || !isBrowseMode()) return;
+                allProducts.clear();
+                allProducts.addAll(list);
+                applyFilter();
+            }
+
+            @Override
+            public void onFailure(Call<SearchResponse> c, Throwable t) {
+                if (c.isCanceled()) return;
+                progress.setVisibility(View.GONE);
+                showError("No connection. Check your internet and try again.");
+            }
+        });
     }
 }
