@@ -61,9 +61,6 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.ViewHold
 
         Glide.with(h.image).load(p.imageUrl).centerCrop().into(h.image);
 
-        h.icon.setImageResource(scanned ? R.drawable.ic_scan : R.drawable.ic_visibility);
-        ImageViewCompat.setImageTintList(h.icon, ColorStateList.valueOf(ContextCompat.getColor(
-                h.icon.getContext(), scanned ? R.color.primary : R.color.sc_outline)));
 
         h.itemView.setOnClickListener(v -> listener.onOpen(p));
     }
@@ -89,13 +86,12 @@ public class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.ViewHold
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
-        final ImageView image, icon;
+        final ImageView image;
         final TextView name, sub;
 
         ViewHolder(@NonNull View v) {
             super(v);
             image = v.findViewById(R.id.imgHistory);
-            icon = v.findViewById(R.id.icHistoryType);
             name = v.findViewById(R.id.tvHistoryName);
             sub = v.findViewById(R.id.tvHistorySub);
         }
